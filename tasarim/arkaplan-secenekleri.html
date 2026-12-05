@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akvaryum arka plan seçenekleri</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Fredoka, system-ui, sans-serif; background: #0d1620; color: #e8f1f8; padding: 22px 16px 40px; }
+  h1 { font-size: 24px; text-align: center; }
+  .sub { text-align: center; color: #9fb4c6; margin: 6px auto 22px; max-width: 820px; font-size: 15px; line-height: 1.45; }
+  .grid { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; }
+  .opt { width: 300px; }
+  .opt h2 { font-size: 19px; margin: 12px 0 4px; }
+  .opt p { font-size: 14px; color: #b8c9d8; line-height: 1.45; }
+  .harf { display: inline-block; background: #ffb72e; color: #4a2600; border-radius: 8px; padding: 0 8px; margin-right: 6px; font-weight: 700; }
+  .oneri { display: inline-block; margin-left: 6px; font-size: 12px; background: #ff4fd8; color: #fff; border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
+
+  /* telefon */
+  .phone { position: relative; width: 300px; height: 534px; border-radius: 26px; overflow: hidden; border: 3px solid #26394a; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
+  .layer { position: absolute; inset: 0; }
+  .layer svg { position: absolute; left: 0; bottom: 0; width: 100%; }
+
+  /* TikTok'un kendi yazılarının kapattığı yerler */
+  .tt-top { position: absolute; left: 0; right: 0; top: 0; height: 8%; background: rgba(0, 0, 0, .5); display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 10px; color: #ddd; z-index: 9; }
+  .tt-top .av { width: 18px; height: 18px; border-radius: 50%; background: #8a8a8a; }
+  .tt-top .x { margin-left: auto; opacity: .8; }
+  .tt-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; z-index: 9; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .58) 22%); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 10px 10px; gap: 5px; font-size: 10px; }
+  .tt-bottom .c { color: #fff; opacity: .9; }
+  .tt-bottom .c b { color: #ffd34d; }
+  .tt-bottom .bar { margin-top: 4px; height: 20px; border-radius: 99px; background: rgba(255, 255, 255, .18); font-size: 9px; display: flex; align-items: center; padding: 0 10px; color: #ddd; }
+  .tt-not { position: absolute; left: 0; right: 0; bottom: 32%; z-index: 9; font-size: 9px; text-align: center; color: #fff; opacity: .75; text-shadow: 0 1px 2px #000; }
+
+  /* kayan yazı */
+  .ticker { position: absolute; left: 6px; right: 6px; top: 8.6%; height: 20px; z-index: 5; display: flex; border-radius: 99px; overflow: hidden; border: 1.5px solid rgba(255, 211, 77, .9); background: rgba(4, 30, 54, .9); }
+  .ticker .lbl { flex: none; background: linear-gradient(#ffe37a, #ffb72e); color: #5a2c00; font-weight: 700; font-size: 10px; padding: 0 7px; display: flex; align-items: center; gap: 3px; }
+  .ticker .lbl i { font-style: normal; background: #ff2d55; color: #fff; border-radius: 4px; padding: 0 3px; font-size: 8px; }
+  .ticker .win { position: relative; flex: 1; overflow: hidden; }
+  .ticker .tr { position: absolute; white-space: nowrap; top: 0; bottom: 0; display: flex; align-items: center; font-size: 10.5px; font-weight: 600; color: #fff; animation: kay 18s linear infinite; }
+  @keyframes kay { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* komut tahtası: her zaman görünür, sadece çalışan komutlar */
+  .cmds { position: absolute; left: 6px; right: 6px; top: 13.2%; z-index: 5; border-radius: 12px; padding: 5px 6px 6px; }
+  .cmds .t { font-size: 10px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .cmds .t small { font-weight: 600; opacity: .75; letter-spacing: 0; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .chips span { font-size: 9px; font-weight: 600; padding: 2px 3px; border-radius: 99px; text-align: center; white-space: nowrap; overflow: hidden; }
+
+  /* tek sıra küçük hediye şeridi (şimdiki 10 büyük kartın yerine) */
+  .gifts { position: absolute; left: 6px; right: 6px; top: 26.4%; z-index: 5; display: flex; gap: 3px; }
+  .gifts div { flex: 1; border-radius: 8px; padding: 2px 0 3px; text-align: center; font-size: 8px; font-weight: 600; line-height: 1.15; }
+  .gifts div b { display: block; font-size: 13px; }
+
+  /* balıklar */
+  .f { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; animation: yuz 3.2s ease-in-out infinite; }
+  .f .e { position: relative; font-size: 26px; line-height: 1; }
+  .f.big .e { font-size: 50px; }
+  .f.sm .e { font-size: 18px; }
+  .f .n { margin-top: 1px; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
+  .f .acc { position: absolute; top: -5px; right: -7px; font-size: 11px; }
+  .f.big .acc { top: -14px; right: 12px; font-size: 20px; }
+  .flip { transform: scaleX(-1); display: inline-block; }
+  .f:nth-child(2n) { animation-duration: 3.9s; }
+  @keyframes yuz { 50% { transform: translateY(-6px); } }
+  .pair { position: absolute; z-index: 4; display: flex; align-items: flex-end; gap: 1px; animation: yuz 3.6s ease-in-out infinite; }
+  .pair .f { position: relative; animation: none; }
+  .pair .h { font-size: 15px; margin: 0 1px 13px; animation: atim 1.1s ease-in-out infinite; }
+  @keyframes atim { 50% { transform: scale(1.3); } }
+  .spark { position: absolute; z-index: 4; font-size: 10px; opacity: 0; animation: kalp 3s ease-in infinite; }
+  @keyframes kalp { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-42px); } }
+  .bub { position: absolute; z-index: 3; width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .6); animation: kabarcik 6s linear infinite; }
+  @keyframes kabarcik { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-250px); opacity: 0; } }
+  .toast { position: absolute; left: 50%; transform: translateX(-50%); top: 33%; z-index: 6; font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+
+  /* ---------- A: Mercan Resifi (gündüz) ---------- */
+  .A { background: linear-gradient(180deg, #62e2ff 0%, #23b3e4 34%, #0e80c0 68%, #0b5b91 100%); }
+  .A .rays { background: repeating-linear-gradient(100deg, rgba(255, 255, 255, .17) 0 16px, rgba(255, 255, 255, 0) 16px 58px); -webkit-mask-image: linear-gradient(180deg, #000, transparent 68%); mask-image: linear-gradient(180deg, #000, transparent 68%); }
+  .A .cmds { background: rgba(255, 255, 255, .9); color: #0b4a73; box-shadow: 0 3px 0 rgba(0, 60, 100, .25); }
+  .A .chips span { background: #e6f7ff; color: #0b4a73; border: 1px solid #9edcf5; }
+  .A .gifts div { background: rgba(255, 255, 255, .88); color: #0b4a73; }
+  .A .f .n { background: rgba(4, 40, 70, .72); color: #fff; }
+  .A .toast { background: #fff; color: #0b4a73; border: 2px solid #ffb72e; }
+
+  /* ---------- B: Gece Neon (derin deniz) ---------- */
+  .B { background: radial-gradient(120% 70% at 50% 0%, #22357f 0%, #0c1440 45%, #04060f 100%); }
+  .B .stars { background-image: radial-gradient(1.2px 1.2px at 20% 30%, #9ff 50%, transparent 51%), radial-gradient(1px 1px at 70% 45%, #f9f 50%, transparent 51%), radial-gradient(1.4px 1.4px at 40% 62%, #9ff 50%, transparent 51%), radial-gradient(1px 1px at 85% 22%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 12% 55%, #f9f 50%, transparent 51%), radial-gradient(1px 1px at 58% 35%, #fff 50%, transparent 51%); }
+  .B .ticker { border-color: #50dcff; box-shadow: 0 0 10px rgba(80, 220, 255, .65); }
+  .B .cmds { background: rgba(10, 14, 40, .78); border: 1px solid #ff4fd8; box-shadow: 0 0 12px rgba(255, 79, 216, .55), inset 0 0 10px rgba(80, 220, 255, .25); color: #fff; }
+  .B .cmds .t { color: #ffb8f1; text-shadow: 0 0 6px #ff4fd8; }
+  .B .chips span { background: rgba(255, 255, 255, .06); border: 1px solid rgba(80, 220, 255, .75); color: #c9f8ff; text-shadow: 0 0 6px rgba(80, 220, 255, .9); }
+  .B .gifts div { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 79, 216, .65); color: #ffd6f6; }
+  .B .f .n { background: rgba(0, 0, 0, .45); color: #fff; text-shadow: 0 0 6px #ff4fd8; border: 1px solid rgba(255, 79, 216, .6); }
+  .B .f .e, .B .pair .h { filter: drop-shadow(0 0 6px rgba(120, 230, 255, .8)); }
+  .B .toast { background: rgba(20, 10, 40, .85); color: #ffd6f6; border: 1.5px solid #ff4fd8; box-shadow: 0 0 10px rgba(255, 79, 216, .7); }
+  .jel { animation: suzul 5s ease-in-out infinite; transform-origin: center; }
+  @keyframes suzul { 50% { transform: translateY(-10px); } }
+  .glow { animation: parla 2.4s ease-in-out infinite; }
+  @keyframes parla { 50% { opacity: .45; } }
+
+  /* ---------- C: Batık Gemi (hazine) ---------- */
+  .C { background: linear-gradient(180deg, #48bfae 0%, #1e8e87 34%, #105f63 68%, #08373f 100%); }
+  .C .rays { background: repeating-linear-gradient(80deg, rgba(220, 255, 210, .13) 0 14px, rgba(255, 255, 255, 0) 14px 52px); -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); mask-image: linear-gradient(180deg, #000, transparent 70%); }
+  .C .cmds { background: linear-gradient(180deg, #f7e2b0, #e6c487); color: #5a3410; border: 2px solid #8a5a22; box-shadow: 0 3px 0 rgba(60, 30, 0, .35); }
+  .C .chips span { background: rgba(255, 255, 255, .45); border: 1px solid #a0702e; color: #5a3410; }
+  .C .gifts div { background: rgba(247, 226, 176, .92); color: #5a3410; border: 1px solid #a0702e; }
+  .C .f .n { background: rgba(40, 20, 0, .62); color: #ffe9b0; }
+  .C .toast { background: #f7e2b0; color: #5a3410; border: 2px solid #8a5a22; }
+</style>
+</head>
+<body>
+  <h1>🐠 Akvaryum: arka plan seçenekleri</h1>
+  <p class="sub">Üç telefonda aynı oyun var, sadece arka plan ve renkler farklı. <b>Üstteki ve alttaki gri alanlar</b> TikTok'un kendi yazıları: profil satırı ve yorumlar oraları kapatıyor (fotoğraflarında da öyle). Bu yüzden <b>komut tahtasını kayan yazının hemen altına</b> koydum; orada her zaman görünür ve içinde <b>sadece çalışan komutlar</b> var. Şimdiki 10 büyük hediye kartının yerine tek sıra küçük hediye şeridi koydum, balıklara yer açılsın diye.</p>
+
+  <div class="grid">
+
+    <!-- ===================== A ===================== -->
+    <div class="opt">
+      <div class="phone A">
+        <div class="layer rays"></div>
+        <div class="layer">
+          <svg viewBox="0 0 300 140" preserveAspectRatio="none" style="height:26%">
+            <path d="M0 95 Q60 80 120 92 T240 88 T300 92 V140 H0Z" fill="#f2d79c"/>
+            <path d="M0 112 Q70 100 150 110 T300 108 V140 H0Z" fill="#e8c27b"/>
+            <path d="M18 92 q-6 -30 6 -46 q4 12 -1 22 q10 -16 18 -10 q-12 10 -10 34z" fill="#ff7aa8"/>
+            <path d="M58 94 q-10 -40 4 -60 q2 18 -2 28 q8 -12 14 -6 q-10 10 -8 38z" fill="#ffb347"/>
+            <path d="M232 90 q0 -34 14 -44 q-2 16 -6 22 q12 -14 18 -8 q-12 8 -12 30z" fill="#b27cff"/>
+            <path d="M268 92 q-4 -24 10 -32 q0 12 -4 18 q8 -8 12 -2 q-10 6 -8 16z" fill="#ff7aa8"/>
+            <path d="M96 96 c-4 -20 6 -30 2 -50 c8 16 0 26 4 50z M108 96 c-2 -22 8 -34 4 -56 c8 18 -2 30 2 56z" fill="#3ec46d"/>
+            <path d="M190 94 c-4 -18 6 -28 2 -46 c8 14 0 24 4 46z M201 94 c-2 -20 8 -30 4 -50 c8 16 -2 26 2 50z" fill="#2fae5c"/>
+          </svg>
+        </div>
+        <div class="tt-top"><div class="av"></div>pperspektif · Takip et<span class="x">👥 53 ✕</span></div>
+        <div class="ticker"><span class="lbl">🐠 <i>CANLI</i></span><div class="win"><div class="tr">❤️ 30 kalp at, balığın akvaryuma düşsün! ✦ 💌 !@isim yaz, sevdiğin balığa teklif et ✦ 🧢 erkek / 🎀 kız yaz, balığını seç ✦ 👑 Akvaryumun kralı: Yasin! ✦ ❤️ 30 kalp at, balığın akvaryuma düşsün! ✦ 💌 !@isim yaz, sevdiğin balığa teklif et ✦ 🧢 erkek / 🎀 kız yaz, balığını seç ✦ 👑 Akvaryumun kralı: Yasin! ✦ </div></div></div>
+        <div class="cmds">
+          <div class="t">💬 KOMUTLAR <small>yorumlara yaz</small></div>
+          <div class="chips"><span>❤️ 30 kalp → balık</span><span>🧢 erkek · 🎀 kız</span><span>💌 !@isim → aşk</span><span>😋 !ye @isim</span><span>🐟 !balık</span><span>💔 !ayrıl</span></div>
+        </div>
+        <div class="gifts"><div><b>🌹</b>Gül<br>+3 kg</div><div><b>🍩</b>Donut<br>sandık</div><div><b>🫶</b>El kalbi<br>kalkan</div><div><b>💸</b>Para tab.<br>köpekb.</div><div><b>🌌</b>Galaksi<br>balina</div></div>
+        <div class="toast">💞 Efe ile Ece artık çift!</div>
+        <div class="f big" style="top:35%;left:52%"><span class="e"><span class="flip">🦈</span><span class="acc">👑</span></span><span class="n">Yasin</span></div>
+        <div class="pair" style="top:47%;left:6%"><div class="f"><span class="e">🐟<span class="acc">🧢</span></span><span class="n">Efe</span></div><span class="h">💜</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Ece</span></div></div>
+        <div class="spark" style="top:46%;left:22%">💜</div>
+        <div class="pair" style="top:57%;left:46%"><div class="f"><span class="e">🐡<span class="acc">🧢</span></span><span class="n">Can</span></div><span class="h">💛</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Zeynep</span></div></div>
+        <div class="spark" style="top:56%;left:63%;animation-delay:1.2s">💛</div>
+        <div class="f sm" style="top:43%;left:14%"><span class="e"><span class="flip">🐟</span></span><span class="n">nur</span></div>
+        <div class="f" style="top:57%;left:4%"><span class="e">🐡</span><span class="n">Mahmut</span></div>
+        <div class="f" style="top:74%;left:60%"><span class="e"><span class="flip">🐟</span></span><span class="n">dilara</span></div>
+        <div class="bub" style="top:70%;left:30%"></div><div class="bub" style="top:76%;left:78%;animation-delay:2s"></div><div class="bub" style="top:66%;left:88%;animation-delay:4s"></div>
+        <div class="tt-not">▼ aşağısı TikTok yorumlarının altında kalıyor</div>
+        <div class="tt-bottom"><div class="c"><b>Ece</b> !@efe</div><div class="c"><b>Mahmut</b> erkek</div><div class="c"><b>Can</b> Gül gönderdi 🌹</div><div class="bar">Yazın...</div></div>
+      </div>
+      <h2><span class="harf">A</span>Mercan Resifi</h2>
+      <p>Gündüz, aydınlık, rengârenk mercanlar ve güneş ışıkları. Sevimli ve çok okunaklı. Şimdikine en yakın olanı ama daha ferah. Rakip yayının arka planına da benziyor, o yüzden pek fark yaratmaz.</p>
+    </div>
+
+    <!-- ===================== B ===================== -->
+    <div class="opt">
+      <div class="phone B">
+        <div class="layer stars"></div>
+        <div class="layer">
+          <svg viewBox="0 0 300 534" preserveAspectRatio="none" style="height:100%">
+            <defs>
+              <filter id="isilti" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <radialGradient id="jp" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd0f6"/><stop offset="1" stop-color="#ff4fd8" stop-opacity=".25"/></radialGradient>
+              <radialGradient id="jc" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d6fbff"/><stop offset="1" stop-color="#50dcff" stop-opacity=".25"/></radialGradient>
+            </defs>
+            <g class="jel" filter="url(#isilti)">
+              <path d="M228 210 q22 -34 44 0 z" fill="url(#jp)"/>
+              <path d="M234 210 q-3 16 2 30 M244 210 q3 18 -1 34 M254 210 q-2 16 3 30 M264 210 q2 14 -2 26" stroke="#ff8fe6" stroke-width="1.6" fill="none" opacity=".8"/>
+            </g>
+            <g class="jel" filter="url(#isilti)" style="animation-delay:-2s">
+              <path d="M30 300 q16 -26 32 0 z" fill="url(#jc)"/>
+              <path d="M35 300 q-2 12 1 24 M43 300 q2 14 -1 26 M51 300 q-2 12 2 22 M57 300 q2 10 -1 18" stroke="#8eeeff" stroke-width="1.4" fill="none" opacity=".8"/>
+            </g>
+            <path d="M0 470 Q75 452 150 466 T300 460 V534 H0Z" fill="#0a1030"/>
+            <g filter="url(#isilti)" class="glow">
+              <path d="M28 468 c-5 -26 6 -38 1 -60 c9 18 0 30 4 60z" fill="#3ff2c1"/>
+              <path d="M262 464 c-5 -24 6 -36 1 -56 c9 16 0 28 4 56z" fill="#ff4fd8"/>
+              <circle cx="120" cy="462" r="4" fill="#50dcff"/><circle cx="196" cy="458" r="3" fill="#ff8fe6"/>
+            </g>
+          </svg>
+        </div>
+        <div class="tt-top"><div class="av"></div>pperspektif · Takip et<span class="x">👥 53 ✕</span></div>
+        <div class="ticker"><span class="lbl">🐠 <i>CANLI</i></span><div class="win"><div class="tr">❤️ 30 kalp at, balığın akvaryuma düşsün! ✦ 💌 !@isim yaz, sevdiğin balığa teklif et ✦ 🧢 erkek / 🎀 kız yaz, balığını seç ✦ 👑 Akvaryumun kralı: Yasin! ✦ ❤️ 30 kalp at, balığın akvaryuma düşsün! ✦ 💌 !@isim yaz, sevdiğin balığa teklif et ✦ 🧢 erkek / 🎀 kız yaz, balığını seç ✦ 👑 Akvaryumun kralı: Yasin! ✦ </div></div></div>
+        <div class="cmds">
+          <div class="t">💬 KOMUTLAR <small>yorumlara yaz</small></div>
+          <div class="chips"><span>❤️ 30 kalp → balık</span><span>🧢 erkek · 🎀 kız</span><span>💌 !@isim → aşk</span><span>😋 !ye @isim</span><span>🐟 !balık</span><span>💔 !ayrıl</span></div>
+        </div>
+        <div class="gifts"><div><b>🌹</b>Gül<br>+3 kg</div><div><b>🍩</b>Donut<br>sandık</div><div><b>🫶</b>El kalbi<br>kalkan</div><div><b>💸</b>Para tab.<br>köpekb.</div><div><b>🌌</b>Galaksi<br>balina</div></div>
+        <div class="toast">💞 Efe ile Ece artık çift!</div>
+        <div class="f big" style="top:35%;left:52%"><span class="e"><span class="flip">🦈</span><span class="acc">👑</span></span><span class="n">Yasin</span></div>
+        <div class="pair" style="top:47%;left:6%"><div class="f"><span class="e">🐟<span class="acc">🧢</span></span><span class="n">Efe</span></div><span class="h">💜</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Ece</span></div></div>
+        <div class="spark" style="top:46%;left:22%">💜</div>
+        <div class="pair" style="top:57%;left:46%"><div class="f"><span class="e">🐡<span class="acc">🧢</span></span><span class="n">Can</span></div><span class="h">💛</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Zeynep</span></div></div>
+        <div class="spark" style="top:56%;left:63%;animation-delay:1.2s">💛</div>
+        <div class="f sm" style="top:43%;left:14%"><span class="e"><span class="flip">🐟</span></span><span class="n">nur</span></div>
+        <div class="f" style="top:57%;left:4%"><span class="e">🐡</span><span class="n">Mahmut</span></div>
+        <div class="f" style="top:74%;left:60%"><span class="e"><span class="flip">🐟</span></span><span class="n">dilara</span></div>
+        <div class="bub" style="top:70%;left:30%"></div><div class="bub" style="top:76%;left:78%;animation-delay:2s"></div><div class="bub" style="top:66%;left:88%;animation-delay:4s"></div>
+        <div class="tt-not">▼ aşağısı TikTok yorumlarının altında kalıyor</div>
+        <div class="tt-bottom"><div class="c"><b>Ece</b> !@efe</div><div class="c"><b>Mahmut</b> erkek</div><div class="c"><b>Can</b> Gül gönderdi 🌹</div><div class="bar">Yazın...</div></div>
+      </div>
+      <h2><span class="harf">B</span>Gece Neon <span class="oneri">önerim</span></h2>
+      <p>Koyu derin deniz, parlayan denizanaları, neon çerçeveler. Aşk balıklarının renkli kalpleri en çok burada parlar. Koyu zeminde beyaz isimler telefonda çok net okunur. TikTok'ta göze çarpar ve rakip yayından hemen ayrışır.</p>
+    </div>
+
+    <!-- ===================== C ===================== -->
+    <div class="opt">
+      <div class="phone C">
+        <div class="layer rays"></div>
+        <div class="layer">
+          <svg viewBox="0 0 300 160" preserveAspectRatio="none" style="height:30%">
+            <path d="M0 110 Q80 96 160 108 T300 104 V160 H0Z" fill="#c9b27a"/>
+            <path d="M0 126 Q90 116 170 124 T300 122 V160 H0Z" fill="#a8925c"/>
+            <g transform="rotate(-12 210 90)" opacity=".92">
+              <path d="M150 96 L270 96 L252 122 L166 122 Z" fill="#3a2a1c"/>
+              <rect x="196" y="40" width="5" height="58" fill="#2c2015"/>
+              <path d="M201 44 L236 62 L201 78 Z" fill="#cbb98f" opacity=".7"/>
+              <rect x="160" y="88" width="104" height="8" fill="#4a3624"/>
+              <circle cx="180" cy="108" r="3.5" fill="#1a120b"/><circle cx="200" cy="108" r="3.5" fill="#1a120b"/><circle cx="220" cy="108" r="3.5" fill="#1a120b"/>
+            </g>
+            <g>
+              <rect x="40" y="96" width="34" height="20" rx="3" fill="#8a5a22"/>
+              <path d="M40 98 Q57 82 74 98 Z" fill="#a8702e"/>
+              <rect x="54" y="98" width="6" height="8" rx="1" fill="#ffd34d"/>
+              <circle cx="34" cy="116" r="3" fill="#ffd34d"/><circle cx="80" cy="117" r="2.5" fill="#ffd34d"/><circle cx="86" cy="113" r="2" fill="#ffd34d"/>
+            </g>
+            <path d="M110 112 c-4 -22 6 -32 2 -52 c8 16 0 28 4 52z M122 112 c-2 -24 8 -36 4 -58 c8 18 -2 32 2 58z" fill="#2f8f5a"/>
+          </svg>
+        </div>
+        <div class="tt-top"><div class="av"></div>pperspektif · Takip et<span class="x">👥 53 ✕</span></div>
+        <div class="ticker"><span class="lbl">🐠 <i>CANLI</i></span><div class="win"><div class="tr">❤️ 30 kalp at, balığın akvaryuma düşsün! ✦ 💌 !@isim yaz, sevdiğin balığa teklif et ✦ 🧢 erkek / 🎀 kız yaz, balığını seç ✦ 👑 Akvaryumun kralı: Yasin! ✦ ❤️ 30 kalp at, balığın akvaryuma düşsün! ✦ 💌 !@isim yaz, sevdiğin balığa teklif et ✦ 🧢 erkek / 🎀 kız yaz, balığını seç ✦ 👑 Akvaryumun kralı: Yasin! ✦ </div></div></div>
+        <div class="cmds">
+          <div class="t">📜 KOMUTLAR <small>yorumlara yaz</small></div>
+          <div class="chips"><span>❤️ 30 kalp → balık</span><span>🧢 erkek · 🎀 kız</span><span>💌 !@isim → aşk</span><span>😋 !ye @isim</span><span>🐟 !balık</span><span>💔 !ayrıl</span></div>
+        </div>
+        <div class="gifts"><div><b>🌹</b>Gül<br>+3 kg</div><div><b>🍩</b>Donut<br>sandık</div><div><b>🫶</b>El kalbi<br>kalkan</div><div><b>💸</b>Para tab.<br>köpekb.</div><div><b>🌌</b>Galaksi<br>balina</div></div>
+        <div class="toast">💞 Efe ile Ece artık çift!</div>
+        <div class="f big" style="top:35%;left:52%"><span class="e"><span class="flip">🦈</span><span class="acc">👑</span></span><span class="n">Yasin</span></div>
+        <div class="pair" style="top:47%;left:6%"><div class="f"><span class="e">🐟<span class="acc">🧢</span></span><span class="n">Efe</span></div><span class="h">💜</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Ece</span></div></div>
+        <div class="spark" style="top:46%;left:22%">💜</div>
+        <div class="pair" style="top:57%;left:46%"><div class="f"><span class="e">🐡<span class="acc">🧢</span></span><span class="n">Can</span></div><span class="h">💛</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Zeynep</span></div></div>
+        <div class="spark" style="top:56%;left:63%;animation-delay:1.2s">💛</div>
+        <div class="f sm" style="top:43%;left:14%"><span class="e"><span class="flip">🐟</span></span><span class="n">nur</span></div>
+        <div class="f" style="top:57%;left:4%"><span class="e">🐡</span><span class="n">Mahmut</span></div>
+        <div class="f" style="top:74%;left:60%"><span class="e"><span class="flip">🐟</span></span><span class="n">dilara</span></div>
+        <div class="bub" style="top:70%;left:30%"></div><div class="bub" style="top:76%;left:78%;animation-delay:2s"></div><div class="bub" style="top:66%;left:88%;animation-delay:4s"></div>
+        <div class="tt-not">▼ aşağısı TikTok yorumlarının altında kalıyor</div>
+        <div class="tt-bottom"><div class="c"><b>Ece</b> !@efe</div><div class="c"><b>Mahmut</b> erkek</div><div class="c"><b>Can</b> Gül gönderdi 🌹</div><div class="bar">Yazın...</div></div>
+      </div>
+      <h2><span class="harf">C</span>Batık Gemi</h2>
+      <p>Eski bir gemi enkazı, hazine sandığı ve altınlar; komut tahtası eski bir harita gibi. Macera havası var. "Beni yakala" turlarına ve hazine sandığı hediyelerine çok yakışır.</p>
+    </div>
+
+  </div>
+</body>
+</html>

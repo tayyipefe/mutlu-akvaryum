@@ -1,0 +1,19 @@
+{
+  "name": "mutlu-akvaryum-canli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TikTok LIVE icin etkilesimli akvaryum oyunu (hediye / begeni / yorum ile buyuyen baliklar)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "three": "0.160.0",
+    "tiktok-live-connector": "^2.5.0",
+    "ws": "^8.22.1"
+  }
+}

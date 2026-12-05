@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D modül denemesi</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04060f; font-family: system-ui, sans-serif; color: #e8f1f8; }
+  .wrap { display: flex; flex-direction: column; align-items: center; padding: 8px; gap: 6px; }
+  #sahne { position: relative; width: min(96vw, calc((100vh - 90px) * 9 / 16)); aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; border: 2px solid #26394a; background: radial-gradient(#1a2a70, #03050d); }
+  #sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  button { font: inherit; padding: 4px 10px; border-radius: 8px; border: 1px solid #50dcff; background: #0c1838; color: #fff; cursor: pointer; }
+  #durum { font-size: 13px; color: #9fb3c8; }
+</style>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js" } }</script>
+<script src="/oyun/balik3d-hesap.js"></script>
+<script type="module" src="/oyun/balik3d.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div id="sahne"><canvas id="gl"></canvas><canvas id="on" width="1080" height="1920"></canvas></div>
+  <div><button data-n="5">5 balık</button> <button data-n="40">40 balık</button> <button data-n="10">10 balık</button> <button id="ol">birini öldür</button></div>
+  <div id="durum">yükleniyor…</div>
+</div>
+<script>
+  // ?webglyok=1 → WebGL engellenir (3D açılamazsa sayfa hata vermeden devam etmeli)
+  if (new URLSearchParams(location.search).get('webglyok')) {
+    const eski = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (tur, ...a) { return /webgl/i.test(tur) ? null : eski.call(this, tur, ...a); };
+  }
+  const TURLER = ['goldfish', 'guppy', 'clown', 'tang', 'angel', 'koi', 'pufferfish', 'seahorse', 'octopus', 'dolphin', 'shark', 'whale', 'dragonfish'];
+  let baliklar = [], sayac = 0;
+  const yeni = () => {
+    const sp = TURLER[sayac % TURLER.length];
+    return { id: 'b' + (sayac++), sp, kg: Math.random() * 300, x: 100 + Math.random() * 880, y: 300 + Math.random() * 1300, hx: 540, hy: 960, hiz: 60 + Math.random() * 60, flip: 1, vy: 0, faz: Math.random() * 6, hedef: 0, dying: 0 };
+  };
+  const ayarla = (n) => { while (baliklar.length < n) baliklar.push(yeni()); baliklar.length = n; };
+  ayarla(40);
+  document.querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => ayarla(Number(b.dataset.n))));
+  document.getElementById('ol').onclick = () => { const b = baliklar.find((x) => !x.dying); if (b) b.dying = performance.now() / 1000; };
+  const on = document.getElementById('on').getContext('2d');
+  let acik = false, son = performance.now(), kare = 0, fpsZ = son, fps = 0;
+  function dongu(simdi) {
+    const dt = Math.min(0.05, (simdi - son) / 1000); son = simdi; const t = simdi / 1000;
+    if (!acik && window.Balik3D) {
+      acik = true;
+      const ok = Balik3D.init(document.getElementById('gl'));
+      if (ok) Balik3D.boyutla(1080, 1920);
+      window.__init = ok;
+    }
+    on.clearRect(0, 0, 1080, 1920);
+    const liste = [];
+    for (const b of baliklar) {
+      if (t > b.hedef) { b.hx = 80 + Math.random() * 920; b.hy = 250 + Math.random() * 1400; b.hedef = t + 3 + Math.random() * 4; }
+      const dx = b.hx - b.x, dy = b.hy - b.y, m = Math.hypot(dx, dy) || 1, v = m < 30 ? 0 : b.hiz;
+      if (!b.dying) { b.x += dx / m * v * dt; b.y += dy / m * v * 0.6 * dt; b.vy = dy / m * v * 0.6; }
+      const hedefFlip = dx > 0 ? 1 : -1; b.flip += (hedefFlip - b.flip) * Math.min(1, dt * 3);
+      b.faz += dt * (4 + v / 35);
+      const olum = b.dying ? Math.min(1, (t - b.dying) / 0.7) : 0;
+      const boy = Balik3DHesap.balikBoyu(b.sp, b.kg);
+      liste.push({ id: b.id, x: b.x, y: b.y, flip: b.flip, egim: Math.max(-0.35, Math.min(0.35, -b.vy * 0.0016)), boy, sp: b.sp, faz: b.faz, genlik: 0.03 + Math.min(0.05, v * 0.0002), gri: olum, ters: olum });
+      on.font = 'bold 22px system-ui'; on.textAlign = 'center'; on.fillStyle = '#fff';
+      on.fillText(b.sp, b.x, b.y + boy * 0.42);
+    }
+    if (window.Balik3D && Balik3D.hazir) Balik3D.ciz(liste, t);
+    kare++;
+    if (simdi - fpsZ > 1000) { fps = kare; kare = 0; fpsZ = simdi; document.getElementById('durum').textContent = `${fps} FPS · ${baliklar.length} balık · 3D ${window.Balik3D && Balik3D.hazir ? 'açık' : 'kapalı'}`; window.__fps = fps; }
+    requestAnimationFrame(dongu);
+  }
+  requestAnimationFrame(dongu);
+</script>
+</body>
+</html>

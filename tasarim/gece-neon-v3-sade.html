@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gece Neon sade tasarım</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Fredoka, system-ui, sans-serif; background: #0b111b; color: #e8f1f8; padding: 22px 16px 40px; }
+  h1 { font-size: 24px; text-align: center; }
+  .sub { text-align: center; color: #9fb4c6; margin: 6px auto 20px; max-width: 640px; font-size: 15px; line-height: 1.45; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start; }
+  .note { width: 320px; background: #121c2b; border: 1px solid #24364d; border-radius: 14px; padding: 12px 14px; }
+  .note h3 { font-size: 16px; margin-bottom: 6px; }
+  .note li { font-size: 14px; color: #c2d2e0; line-height: 1.5; margin-left: 18px; }
+
+  .phone { position: relative; width: 320px; height: 569px; border-radius: 26px; overflow: hidden; border: 3px solid #26394a; box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+    background: radial-gradient(120% 70% at 50% 0%, #22357f 0%, #0c1440 45%, #04060f 100%); }
+  .layer { position: absolute; inset: 0; }
+  .stars { background-image: radial-gradient(1.2px 1.2px at 20% 40%, #9ff 50%, transparent 51%), radial-gradient(1px 1px at 70% 50%, #f9f 50%, transparent 51%), radial-gradient(1.4px 1.4px at 40% 66%, #9ff 50%, transparent 51%), radial-gradient(1px 1px at 85% 38%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 12% 58%, #f9f 50%, transparent 51%); }
+  .tt-top { position: absolute; left: 0; right: 0; top: 0; height: 8%; background: rgba(0, 0, 0, .5); display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: 10px; color: #ddd; z-index: 9; }
+  .tt-top .av { width: 18px; height: 18px; border-radius: 50%; background: #8a8a8a; }
+  .tt-top .x { margin-left: auto; opacity: .8; }
+  .tt-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 9; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .58) 22%); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 10px 10px; gap: 5px; font-size: 10px; }
+  .tt-bottom .c { color: #fff; opacity: .9; }
+  .tt-bottom .c b { color: #ffd34d; }
+  .tt-bottom .bar { margin-top: 4px; height: 20px; border-radius: 99px; background: rgba(255, 255, 255, .18); font-size: 9px; display: flex; align-items: center; padding: 0 10px; color: #ddd; }
+
+  /* 1) kayan yazı */
+  .ticker { position: absolute; left: 8px; right: 8px; top: 8.6%; height: 22px; z-index: 5; display: flex; border-radius: 99px; overflow: hidden; border: 1.5px solid #50dcff; box-shadow: 0 0 10px rgba(80, 220, 255, .6); background: rgba(4, 18, 40, .9); }
+  .ticker .lbl { flex: none; background: linear-gradient(#ffe37a, #ffb72e); color: #5a2c00; font-weight: 700; font-size: 10px; padding: 0 8px; display: flex; align-items: center; gap: 3px; }
+  .ticker .lbl i { font-style: normal; background: #ff2d55; color: #fff; border-radius: 4px; padding: 0 3px; font-size: 8px; }
+  .ticker .win { position: relative; flex: 1; overflow: hidden; }
+  .ticker .tr { position: absolute; white-space: nowrap; top: 0; bottom: 0; display: flex; align-items: center; font-size: 11px; font-weight: 600; color: #fff; animation: kay 20s linear infinite; }
+  @keyframes kay { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* 2) nasıl oynanır: tek sade liste */
+  .howto { position: absolute; left: 8px; right: 8px; top: 13.6%; z-index: 5; padding: 6px 10px 7px; border-radius: 14px;
+    background: rgba(8, 12, 36, .72); border: 1px solid rgba(255, 79, 216, .75); box-shadow: 0 0 12px rgba(255, 79, 216, .35); }
+  .howto .t { text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #ffb8f1; text-shadow: 0 0 6px #ff4fd8; margin-bottom: 5px; }
+  .howto ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+  .howto li { font-size: 10.5px; color: #e9eef5; white-space: nowrap; line-height: 1.15; }
+  .howto li b { color: #8ff0ff; text-shadow: 0 0 6px rgba(80, 220, 255, .8); }
+  .howto .ek { margin-top: 5px; text-align: center; font-size: 9.5px; color: #ffd6f6; }
+
+  /* 3) sıralama: tek satır */
+  .rank { position: absolute; left: 8px; right: 8px; top: 28.6%; z-index: 5; display: flex; justify-content: center; gap: 12px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+  .rank span b { color: #ffd34d; }
+
+  /* balıklar */
+  .f { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; animation: yuz 3.2s ease-in-out infinite; }
+  .f .e { position: relative; font-size: 28px; line-height: 1; filter: drop-shadow(0 0 6px rgba(120, 230, 255, .8)); }
+  .f.big .e { font-size: 52px; }
+  .f.sm .e { font-size: 20px; }
+  .f .n { margin-top: 1px; font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; background: rgba(0, 0, 0, .45); color: #fff; text-shadow: 0 0 6px #ff4fd8; border: 1px solid rgba(255, 79, 216, .6); }
+  .f .acc { position: absolute; top: -5px; right: -7px; font-size: 12px; }
+  .f.big .acc { top: -14px; right: 14px; font-size: 21px; }
+  .flip { transform: scaleX(-1); display: inline-block; }
+  @keyframes yuz { 50% { transform: translateY(-6px); } }
+  .pair { position: absolute; z-index: 4; display: flex; align-items: flex-end; gap: 1px; animation: yuz 3.6s ease-in-out infinite; }
+  .pair .f { position: relative; animation: none; }
+  .pair .h { font-size: 16px; margin: 0 1px 14px; animation: atim 1.1s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(255, 120, 220, .9)); }
+  @keyframes atim { 50% { transform: scale(1.3); } }
+  .spark { position: absolute; z-index: 4; font-size: 10px; opacity: 0; animation: kalp 3s ease-in infinite; }
+  @keyframes kalp { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-42px); } }
+  .bub { position: absolute; z-index: 3; width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgba(160, 240, 255, .6); animation: kabarcik 6s linear infinite; }
+  @keyframes kabarcik { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-230px); opacity: 0; } }
+  .jel { animation: suzul 5s ease-in-out infinite; }
+  @keyframes suzul { 50% { transform: translateY(-10px); } }
+  .glow { animation: parla 2.4s ease-in-out infinite; }
+  @keyframes parla { 50% { opacity: .45; } }
+</style>
+</head>
+<body>
+  <h1>🌙 Gece Neon · sade</h1>
+  <p class="sub">Üstte sadece üç şey var: kayan yazı, tek bir "nasıl oynanır" listesi ve tek satır sıralama. Geri kalan her yer balıkların.</p>
+
+  <div class="wrap">
+    <div class="phone">
+      <div class="layer stars"></div>
+      <div class="layer">
+        <svg viewBox="0 0 320 569" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+          <defs>
+            <filter id="isilti" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <radialGradient id="jp" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd0f6"/><stop offset="1" stop-color="#ff4fd8" stop-opacity=".25"/></radialGradient>
+            <radialGradient id="jc" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#d6fbff"/><stop offset="1" stop-color="#50dcff" stop-opacity=".25"/></radialGradient>
+          </defs>
+          <g class="jel" filter="url(#isilti)"><path d="M250 236 q22 -34 44 0 z" fill="url(#jp)"/><path d="M256 236 q-3 16 2 30 M266 236 q3 18 -1 34 M276 236 q-2 16 3 30 M286 236 q2 14 -2 26" stroke="#ff8fe6" stroke-width="1.6" fill="none" opacity=".8"/></g>
+          <g class="jel" filter="url(#isilti)" style="animation-delay:-2s"><path d="M22 330 q16 -26 32 0 z" fill="url(#jc)"/><path d="M27 330 q-2 12 1 24 M35 330 q2 14 -1 26 M43 330 q-2 12 2 22 M49 330 q2 10 -1 18" stroke="#8eeeff" stroke-width="1.4" fill="none" opacity=".8"/></g>
+          <path d="M0 505 Q80 487 160 501 T320 495 V569 H0Z" fill="#0a1030"/>
+          <g filter="url(#isilti)" class="glow"><path d="M28 503 c-5 -26 6 -38 1 -60 c9 18 0 30 4 60z" fill="#3ff2c1"/><path d="M282 499 c-5 -24 6 -36 1 -56 c9 16 0 28 4 56z" fill="#ff4fd8"/><circle cx="130" cy="497" r="4" fill="#50dcff"/><circle cx="210" cy="493" r="3" fill="#ff8fe6"/></g>
+        </svg>
+      </div>
+
+      <div class="tt-top"><div class="av"></div>pperspektif · Takip et<span class="x">👥 53 ✕</span></div>
+
+      <div class="ticker"><span class="lbl">🐠 <i>CANLI</i></span><div class="win"><div class="tr">👑 500 jeton ve üstü: özel balık + 20 dk kalkan ✦ 💞 İkiniz de birbirinizi yazarsanız çift olursunuz ✦ 🌹 Gül +3 kg · 🫶 El kalbi kalkan ✦ 👑 500 jeton ve üstü: özel balık + 20 dk kalkan ✦ 💞 İkiniz de birbirinizi yazarsanız çift olursunuz ✦ 🌹 Gül +3 kg · 🫶 El kalbi kalkan ✦ </div></div></div>
+
+      <div class="howto">
+        <div class="t">💬 NASIL OYNANIR · yorumlara yaz</div>
+        <ul>
+          <li>❤️ <b>30 kalp</b> → balığın gelir</li>
+          <li>🧢 <b>erkek</b> / 🎀 <b>kız</b> → seç</li>
+          <li>💌 <b>!@ece</b> → aşk teklifi</li>
+          <li>😋 <b>!ye @ece</b> → ısır</li>
+          <li>🐟 <b>!balık</b> → balığın</li>
+          <li>💔 <b>!ayrıl</b> → ayrıl</li>
+        </ul>
+      </div>
+
+      <div class="rank"><span>🏆 1. Yasin <b>1.478</b></span><span>2. Moy7 <b>101</b></span><span>3. Emine <b>87</b></span></div>
+
+      <div class="f big" style="top:36%;left:56%"><span class="e"><span class="flip">🐋</span><span class="acc">👑</span></span><span class="n">Yasin 🛡️</span></div>
+      <div class="pair" style="top:46%;left:5%"><div class="f"><span class="e">🐟<span class="acc">🧢</span></span><span class="n">Efe</span></div><span class="h">💜</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Ece</span></div></div>
+      <div class="spark" style="top:45%;left:23%">💜</div>
+      <div class="pair" style="top:57%;left:46%"><div class="f"><span class="e">🐡<span class="acc">🧢</span></span><span class="n">Can</span></div><span class="h">💛</span><div class="f"><span class="e"><span class="flip">🐠</span><span class="acc">🎀</span></span><span class="n">Zeynep</span></div></div>
+      <div class="spark" style="top:56%;left:64%;animation-delay:1.2s">💛</div>
+      <div class="f sm" style="top:38%;left:12%"><span class="e"><span class="flip">🐟</span></span><span class="n">nur</span></div>
+      <div class="f sm" style="top:59%;left:12%"><span class="e">🐡</span><span class="n">Mahmut</span></div>
+      <div class="f" style="top:74%;left:62%"><span class="e"><span class="flip">🐟</span></span><span class="n">dilara</span></div>
+      <div class="bub" style="top:70%;left:30%"></div><div class="bub" style="top:78%;left:80%;animation-delay:2s"></div>
+
+      <div class="tt-bottom"><div class="c"><b>Ece</b> !@efe</div><div class="c"><b>Mahmut</b> erkek</div><div class="c"><b>Can</b> Gül gönderdi 🌹</div><div class="bar">Yazın...</div></div>
+    </div>
+
+    <div class="note">
+      <h3>Neyi sadeleştirdim</h3>
+      <ul>
+        <li>Komutlar tek kutuda, kutucuksuz düz bir liste.</li>
+        <li>Sıralama kutu değil, tek satır (sırayla 💞 en tatlı çiftler ile değişir).</li>
+        <li>Üstteki hediye kutusu kalktı. Hediyelerin ne yaptığı ve büyük ödüller (500+ = özel balık + 20 dk kalkan) kayan yazıda dönüyor; hediye gelince de büyük ödül anı zaten ekranda gösteriyor.</li>
+        <li>Üstteki her şey artık ekranın üçte birinden az; balıklara ekranın yarısından fazlası kalıyor.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akvaryum Paneli</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Gece Neon: oyun ekranıyla aynı renkler (lacivert zemin, camgöbeği / pembe ışıltı) */
+    :root {
+      --bg: #060918; --card: #0f1536; --card2: #19214d; --line: #2a356f; --text: #eef3ff; --muted: #97a6d4;
+      --aqua: #50dcff; --gold: #ffd34d; --green: #3ddc84; --amber: #ffb547; --red: #ff5c6c; --pink: #ff4fd8;
+      --font: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--text); font-family: var(--font); font-size: 16px; min-height: 100vh;
+      background: radial-gradient(900px 500px at 10% -10%, rgba(80, 220, 255, .16), transparent),
+        radial-gradient(900px 600px at 95% 0%, rgba(255, 79, 216, .14), transparent), var(--bg);
+    }
+    header {
+      position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 20px; background: rgba(6, 9, 24, .9); border-bottom: 1px solid rgba(255, 79, 216, .35); backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+    }
+    header h1 { margin: 0; font-size: 22px; font-weight: 700; text-shadow: 0 0 14px rgba(80, 220, 255, .45); }
+    header h1 span { color: var(--pink); text-shadow: 0 0 14px rgba(255, 79, 216, .6); }
+    .grow { flex: 1; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; background: rgba(25, 33, 77, .85); border: 1px solid var(--line); font-weight: 600; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: #6b8399; flex: none; }
+    .dot.green { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .dot.amber { background: var(--amber); }
+    .dot.red { background: var(--red); }
+    main { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.25fr); gap: 16px; padding: 16px 20px 40px; max-width: 1400px; margin: 0 auto; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .card {
+      background: linear-gradient(180deg, rgba(24, 32, 78, .92), rgba(13, 18, 46, .94)); border: 1px solid rgba(120, 140, 255, .2);
+      border-radius: 18px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+    .card h2 { margin: 0 0 12px; padding-bottom: 10px; font-size: 19px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid rgba(120, 140, 255, .16); }
+    /* yayın anları: büyük düğmeler */
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+    .tile {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 16px; font-size: 15px;
+      background: linear-gradient(180deg, rgba(80, 220, 255, .14), rgba(80, 220, 255, .04)); border: 1px solid rgba(80, 220, 255, .45);
+    }
+    .tile i { font-style: normal; font-size: 30px; line-height: 1; }
+    .tile:hover { box-shadow: 0 0 18px rgba(80, 220, 255, .35); }
+    .tile.altin { background: linear-gradient(180deg, rgba(255, 211, 77, .2), rgba(255, 211, 77, .05)); border-color: rgba(255, 211, 77, .6); }
+    .tile.altin:hover { box-shadow: 0 0 18px rgba(255, 211, 77, .4); }
+    .tile.pembe { background: linear-gradient(180deg, rgba(255, 79, 216, .22), rgba(255, 79, 216, .05)); border-color: rgba(255, 79, 216, .65); }
+    .tile.pembe:hover { box-shadow: 0 0 18px rgba(255, 79, 216, .45); }
+    .tile.soluk { background: transparent; border-color: var(--line); }
+    .tile.aktif { animation: tileNabiz 1.2s ease-in-out infinite; }
+    @keyframes tileNabiz { 50% { box-shadow: 0 0 26px rgba(255, 79, 216, .7); } }
+    /* sevgililer listesi */
+    #ciftListe { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+    #ciftListe li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 79, 216, .07); border: 1px solid rgba(255, 79, 216, .25); }
+    #ciftListe li.bos { background: none; border: 0; color: var(--muted); font-size: 14px; }
+    #ciftListe .kalp { font-size: 22px; }
+    #ciftListe .ad { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #ciftListe small { color: var(--muted); font-weight: 500; }
+    #ciftListe button { padding: 6px 10px; font-size: 13px; }
+    .card h2 small { font-weight: 500; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 5px; }
+    input[type=text], input[type=password], input[type=number], select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: #0a0f2a; color: var(--text); font: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--aqua); }
+    textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); resize: vertical; min-height: 84px;
+      background: #0a0f2a; color: var(--text); font: inherit; font-size: 14px; line-height: 1.45; outline: none;
+    }
+    .duyuru-onizleme { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .duyuru-onizleme summary { cursor: pointer; color: var(--aqua); }
+    .duyuru-onizleme ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; }
+    small.muted { color: var(--muted); font-weight: 400; font-size: 13px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row > input, .row > select { flex: 1; min-width: 140px; }
+    button {
+      font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 14px;
+      background: var(--card2); color: var(--text); border: 1px solid var(--line); transition: transform .06s ease, filter .15s;
+    }
+    button:hover { filter: brightness(1.15); }
+    button:active { transform: translateY(1px) scale(.98); }
+    button.primary { background: linear-gradient(180deg, #50dcff, #1a9fd6); color: #03163a; border: 0; }
+    button.gold { background: linear-gradient(180deg, #ffe37a, #ffb72e); color: #4a2600; border: 0; }
+    button.danger { background: transparent; color: var(--red); border-color: rgba(255, 92, 108, .5); }
+    button.ghost { background: transparent; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #0a0f2a; border: 1px solid var(--line); }
+    .status b { font-size: 17px; }
+    .status p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .stat { background: #0a0f2a; border: 1px solid var(--line); border-radius: 12px; padding: 8px; text-align: center; }
+    .stat b { display: block; font-size: 20px; color: var(--gold); }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+    .hint a { color: var(--aqua); }
+    .warn { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 181, 71, .12); border: 1px solid rgba(255, 181, 71, .45); color: #ffd9a0; font-size: 14px; display: none; }
+    .gifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .gbtn { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; }
+    .gbtn .ic { width: 38px; height: 38px; display: grid; place-items: center; font-size: 28px; flex: none; }
+    .gbtn .ic img { width: 36px; height: 36px; object-fit: contain; }
+    .gbtn b { display: block; font-size: 15px; }
+    .gbtn small { color: var(--muted); font-size: 12px; }
+    .gbtn i { font-style: normal; color: var(--gold); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; color: var(--text); font-size: 15px; margin: 0; }
+    .toggle input { width: 18px; height: 18px; accent-color: var(--aqua); }
+    #log { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow: auto; font-size: 14px; }
+    #log li { padding: 6px 8px; border-bottom: 1px solid rgba(31, 74, 110, .5); line-height: 1.35; word-break: break-word; }
+    #log li time { color: var(--muted); font-size: 12px; margin-right: 6px; }
+    #log li.gift { color: #ffe8a3; }
+    #log li.error { color: #ffb3bb; }
+    #log li.ok { color: #9ff5c4; }
+    #log li.warn { color: #ffd9a0; }
+    ol.steps { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 15px; }
+    ol.steps code, .hint code { background: #0a0f2a; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 13px; }
+    .sep { height: 1px; background: var(--line); margin: 14px 0; }
+    .viewer-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+    .vchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 99px; font-size: 14px; }
+    .vchip img, .vchip .ini { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; display: grid; place-items: center; background: #1f4a6e; font-size: 13px; }
+    .vchip.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255, 211, 77, .5); }
+    .vchip small { color: var(--muted); }
+    .mode { margin-top: 10px; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; }
+    .mode.test { background: #0a0f2a; border: 1px solid var(--line); color: var(--muted); }
+    .mode.real { background: rgba(61, 220, 132, .12); border: 1px solid rgba(61, 220, 132, .5); color: #c8ffe0; }
+    .support-only, .support-only button { transition: opacity .15s; }
+    body:not(.real-mode) .support-only { display: none; }
+    body.real-mode .test-only { opacity: .35; pointer-events: none; }
+    .moment-status { padding: 10px 12px; border-radius: 12px; background: #0a0f2a; border: 1px solid var(--line); font-weight: 600; line-height: 1.5; }
+    .moment-status b { color: var(--gold); }
+    label small { color: var(--muted); font-weight: 500; }
+    .chat-card { grid-column: 1 / -1; }
+    /* sade panel: ana ekranda sadece sık kullanılanlar; gerisi ⚙️ Gelişmiş altında */
+    #gelismis { grid-column: 1 / -1; }
+    #gelismis > summary { cursor: pointer; font-size: 18px; font-weight: 700; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+    #gelismis > summary small { font-weight: 500; color: var(--muted); font-size: 14px; }
+    #gelismis[open] > summary { margin-bottom: 16px; }
+    .gelismis-ic { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.25fr); gap: 16px; }
+    @media (max-width: 900px) { .gelismis-ic { grid-template-columns: 1fr; } }
+    .yetki { border-color: rgba(255, 79, 216, .6); box-shadow: 0 0 18px rgba(255, 79, 216, .18); }
+    .yetki .toggle.buyuk { font-size: 22px; font-weight: 700; padding: 12px 14px; border-radius: 14px; background: #0a0f2a; border: 1px solid var(--line); }
+    .yetki .toggle.buyuk input { width: 26px; height: 26px; }
+    .modlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .modlar { grid-template-columns: repeat(2, 1fr); } }
+    .modlar button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; font-size: 24px; border-radius: 14px; background: #0a0f2a; border: 1px solid var(--line); color: inherit; cursor: pointer; }
+    .modlar button b { font-size: 16px; }
+    .modlar button.secili { border-color: var(--pink); background: rgba(255, 79, 216, .18); box-shadow: 0 0 16px rgba(255, 79, 216, .35); }
+    .oto-son { margin: 6px 0 0; font-size: 14px; opacity: .85; overflow-wrap: anywhere; }
+    #log { max-height: 420px; overflow: auto; }
+    #chatFeed { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+    #chatFeed li { display: flex; gap: 8px; align-items: baseline; padding: 7px 10px; border-bottom: 1px solid rgba(31, 74, 110, .5); font-size: 18px; line-height: 1.4; word-break: break-word; cursor: pointer; border-radius: 8px; }
+    #chatFeed li:hover { background: rgba(70, 224, 255, .08); }
+    #chatFeed li time { color: var(--muted); font-size: 12px; flex: none; }
+    #chatFeed li b { color: var(--aqua); flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #chatFeed li.cmd span { color: var(--muted); }
+    #chatFeed li.test b { color: var(--muted); }
+    #chatFeed li.new { animation: chatIn 2s ease-out; }
+    #chatFeed li.empty { cursor: default; font-size: 14px; color: var(--muted); }
+    #chatFeed li.join { font-size: 15px; color: #8ff7a7; opacity: .85; padding: 4px 10px; }
+    @keyframes chatIn { from { background: rgba(70, 224, 255, .28); } to { background: transparent; } }
+    /* yeni özellikler sadece program onları biliyorsa görünür (eski programla açılan panelde çalışmayan düğme olmasın) */
+    body:not(.has-bots) .needs-bots, body:not(.has-kill) .needs-kill, body:not(.has-autopilot) .needs-autopilot, body:not(.has-fakes) .needs-fakes, body:not(.has-stream) .needs-stream, body:not(.has-voice) .needs-voice, body:not(.has-duyuru) .needs-duyuru, body:not(.has-cift) .needs-cift, body:not(.has-yakala) #btnYakala { display: none !important; }
+    .quick.sent button { opacity: .45; pointer-events: none; }
+    #gameBadge.bad { background: rgba(255, 80, 80, .22); color: #ffd0d0; }
+    body:not(.boss-on) .quick-boss { display: none; }
+    .auto-box { padding: 12px; border-radius: 12px; background: #0a0f2a; border: 1px solid var(--line); }
+    .auto-box + .auto-box { margin-top: 10px; }
+    .auto-box .toggle { font-size: 17px; font-weight: 600; }
+    .note-warn { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 181, 71, .12); border: 1px solid rgba(255, 181, 71, .45); color: #ffd9a0; font-size: 13px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐠 Mutlu Akvaryum <span>Yayın Paneli</span></h1>
+    <span class="badge"><span class="dot" id="hdrDot"></span><span id="hdrText">Bağlı değil</span></span>
+    <span class="badge">👀 <b id="hdrViewers">0</b> izleyici</span>
+    <span class="badge" id="gameBadge">🖥️ Oyun ekranı: <b id="gameCount">0</b><span id="gameFps"></span></span>
+    <span class="grow"></span>
+    <button class="gold" id="openGame">🎮 Oyun penceresini aç</button>
+  </header>
+
+  <main>
+    <section class="card chat-card">
+      <h2>💬 Yorumlar <small>— en yenisi üstte · isme tıkla, o izleyici aşağıda Destek bölümünde seçilsin</small></h2>
+      <ul id="chatFeed"><li class="empty">Henüz yorum yok. İzleyiciler yazdıkça burada görünecek.</li></ul>
+    </section>
+
+    <div class="col">
+      <section class="card needs-autopilot yetki">
+        <h2>🤖 Yetki: Yapay Zeka</h2>
+        <div class="modlar" id="otoModlar">
+          <button type="button" data-mod="kapali">⏸️<b>Kapalı</b></button>
+          <button type="button" data-mod="sakin">💬<b>Sakin</b></button>
+          <button type="button" data-mod="normal">🎙️<b>Normal</b></button>
+          <button type="button" data-mod="sov">🎪<b>Şov</b></button>
+        </div>
+        <p class="hint" id="otoModYazi"></p>
+        <p class="oto-son" id="otoSon">🧠 Son yaptığı: —</p>
+        <p class="note-warn">⚠️ Senin yanında çalışan bir yardımcıdır: <b>hediye istemez</b>, senin ağzından konuşmaz. TikTok başında kimse olmayan yayınları kısıtlayabilir; yayını tamamen bırakma.</p>
+      </section>
+
+      <section class="card anlar">
+        <h2>⚡ Yayın anları <small>— bas, ekranda hemen olur</small></h2>
+        <div class="moment-status" id="momentStatus">👑 Henüz kral yok</div>
+        <div class="tiles">
+          <button class="tile altin" id="btnKing" title="Bu yayının kralını ekranda büyük göster"><i>👑</i>Kralı göster</button>
+          <button class="tile pembe" id="btnYakala" title="Akvaryuma senin adınla altın bir balık gelir; izleyiciler 60 sn beğeni ve !yakala ile kovalar, ilk yakalayan +30 kg kazanır"><i>🎯</i>Admini yakala</button>
+          <button class="tile" id="btnHunt" title="Kimseye kilo kazandırmayan vahşi köpek balığı; kalkanlı balıklara dokunmaz"><i>🦈</i>Köpek balığı sal</button>
+          <button class="tile soluk" id="btnNewSession" title="Kral ve VIP renkleri sıfırlanır, balıklar ve kilolar kalır"><i>🔄</i>Yeni yayın</button>
+        </div>
+        <label>📢 Hazır duyurular <small>(tıkla, hemen ekrana gider)</small></label>
+        <div class="chips quick" id="quickAnnounce"></div>
+        <label for="announce">✍️ Kendi duyurun <small>(tek seferlik, hemen çıkar)</small></label>
+        <div class="row">
+          <input type="text" id="announce" maxlength="120" placeholder="Örn: Balina gelene kadar yayındayım! 🐋">
+          <button class="gold" id="btnAnnounce">Gönder</button>
+        </div>
+        <div class="sep"></div>
+        <div class="row">
+          <label class="toggle" style="flex:1"><input type="checkbox" id="crowd" autocomplete="off"> 👥 Kalabalık modu</label>
+          <select id="crowdSpeed" style="max-width:160px; flex:none" title="Kalabalığın hızı">
+            <option value="cokyavas">🐌 Çok yavaş</option>
+            <option value="yavas">🐢 Yavaş</option>
+            <option value="orta">🚶 Orta</option>
+            <option value="hizli">⚡ Hızlı</option>
+          </select>
+        </div>
+        <p class="hint" id="crowdNote"></p>
+        <div class="row" style="margin-top:10px">
+          <label class="toggle"><input type="checkbox" id="sound" checked> 🔊 Oyun sesleri</label>
+          <label class="toggle" title="Yeni düşen balığa, türü büyüyen balığa ve arada bir rastgele bir balığa birkaç saniye yakınlaşır"><input type="checkbox" id="kamera" checked> 🎥 Kamera balıklara yakınlaşsın</label>
+        </div>
+        <p class="hint">Gerçek yayına başlarken bir kez <b>🔄 Yeni yayın</b>'a bas: testteki kral ve VIP renkleri sıfırlanır, balıklar ve kilolar kalır.</p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card needs-cift">
+        <h2>💞 Sevgililer <small>— izleyiciler birbirine <code>!@isim</code> yazınca çift olur</small></h2>
+        <ul id="ciftListe"><li class="bos">Henüz çift yok.</li></ul>
+      </section>
+      <section class="card">
+        <h2>📜 Canlı olay akışı</h2>
+        <ul id="log"></ul>
+      </section>
+    </div>
+
+    <details id="gelismis">
+      <summary>⚙️ Gelişmiş <small>— TikTok bağlantısı, sesler, duyuru ayarları, yayın penceresi, test</small></summary>
+      <div class="gelismis-ic">
+    <div class="col">
+      <section class="card">
+        <h2>📡 TikTok'a bağlan</h2>
+        <label for="username">TikTok kullanıcı adın (yayını açacak hesap)</label>
+        <input type="text" id="username" placeholder="@kullaniciadi" autocomplete="off" spellcheck="false">
+        <label for="apiKey">Euler Stream API anahtarı <small>(gerekli — ücretsiz)</small></label>
+        <div class="row">
+          <input type="password" id="apiKey" placeholder="Anahtarı buraya yapıştır" autocomplete="off" spellcheck="false">
+          <button class="ghost" id="showKey" title="Göster/gizle">👁️</button>
+        </div>
+        <p class="hint" id="keyHint"></p>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="btnConnect">Bağlan</button>
+          <button id="btnDisconnect">Bağlantıyı kes</button>
+          <button class="ghost" id="btnForget" title="Kayıtlı anahtarı sil">🔑 Anahtarı sil</button>
+        </div>
+        <div class="status">
+          <div class="row"><span class="dot" id="stDot"></span><b id="stText">Bağlı değil</b></div>
+          <p id="stMsg">Kullanıcı adını yazıp "Bağlan"a bas. Yayın kapalıysa açılınca kendiliğinden bağlanır.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sViewers">0</b><span>izleyici</span></div>
+          <div class="stat"><b id="sCoins">0</b><span>jeton</span></div>
+          <div class="stat"><b id="sLikes">0</b><span>beğeni</span></div>
+          <div class="stat"><b id="sComments">0</b><span>yorum</span></div>
+          <div class="stat"><b id="sFish">0</b><span>balık</span></div>
+        </div>
+        <div class="warn" id="noGameWarn">⚠️ Oyun ekranı açık değil. Yukarıdaki <b>🎮 Oyun penceresini aç</b> düğmesine bas.</div>
+        <div class="warn" id="multiGameWarn" style="display:none">⚠️ Oyun <b id="multiGameCount">2</b> ekranda birden açık. Her kopya bilgisayarı ayrıca yorar ve yayını kasabilir. LIVE Studio'da tek bir <b>Bağlantı</b> kaynağı bırak, fazladan açık oyun pencerelerini kapat.</div>
+        <p class="hint">Ücretsiz anahtar: <a href="https://www.eulerstream.com/register" target="_blank" rel="noopener">eulerstream.com/register</a> → ücretsiz hesap aç → Dashboard → API Keys → Create. Ücretsiz plan tek yayın için fazlasıyla yeter. Anahtar yalnızca bu bilgisayardaki <code>config.json</code> dosyasına kaydedilir.</p>
+      </section>
+
+      <section class="card needs-voice">
+        <h2>🔊 Sesli karşılama</h2>
+        <p class="hint">Yayına giren herkesi kısa bir müzikle ve adıyla sesli karşılar: <b>"Hoş geldin Ayşe!"</b>. Ekranda da yeşil hoş geldin kartı çıkar.</p>
+        <div class="row" style="margin-top:6px">
+          <label class="toggle" style="flex:1"><input type="checkbox" id="voiceOn"> 🔊 Sesli karşılama açık</label>
+          <button id="voiceTest" title="Oyun ekranında müzik + 'Hoş geldin Ayşe!' (yayına da gider)">▶️ Dene</button>
+        </div>
+        <label for="voiceKaynak">Ses kaynağı</label>
+        <select id="voiceKaynak">
+          <option value="tarayici">🆓 Ücretsiz: Edge'in Türkçe sesi (anahtar, kredi, kota yok)</option>
+          <option value="eleven">💎 ElevenLabs (daha doğal; kredi biterse ücretsize geçer)</option>
+        </select>
+        <div id="voiceTrBox">
+          <label for="voiceTr">Türkçe ses <small>(oyun penceresindeki Edge'in sesleri)</small></label>
+          <select id="voiceTr"></select>
+          <p class="hint" id="voiceTrHint"></p>
+        </div>
+        <div id="voiceElevenBox">
+          <label for="voiceSel">ElevenLabs sesi</label>
+          <select id="voiceSel"></select>
+          <label for="voiceKey">ElevenLabs API anahtarı</label>
+          <div class="row">
+            <input type="password" id="voiceKey" placeholder="sk_ ile başlayan anahtar (ElevenLabs → API Keys → Create)" autocomplete="off">
+            <button id="voiceKeySave">Kaydet</button>
+          </div>
+          <p class="hint" id="voiceKeyHint"></p>
+          <p class="hint">Anahtar sadece bu bilgisayardaki <code>config.json</code>'a kaydedilir. ElevenLabs çalışmazsa (kredi bitti, anahtar yanlış) karşılama susmaz, ücretsiz Edge sesiyle okunur. ElevenLabs'in ücretsiz planı ticari kullanıma izin vermiyor.</p>
+        </div>
+        <p class="hint">Ses yayına gitsin diye LIVE Studio'da <b>masaüstü sesi</b> açık olmalı.</p>
+      </section>
+
+      <section class="card">
+        <h2>🎛️ Yayın kontrolü</h2>
+        <div class="auto-box needs-duyuru">
+          <label class="toggle"><input type="checkbox" id="duyuruOn"> 🔁 Sürekli duyuru</label>
+          <p class="hint">Açıkken izleyicilere <b>kendi kendine, sırayla</b> ne yapacaklarını söyler; sen bir şey yapmazsın. Hediye ya da hoş geldin kartı ekrandayken bekler. Açıkken 🤖 yapay zekanın ipuçlarını da bu söyler.</p>
+          <div class="row" style="margin-top:10px">
+            <label class="toggle" style="flex:1; font-size:15px"><input type="checkbox" id="duyuruSesli"> 🗣️ Sesli oku</label>
+            <select id="duyuruSesSn" style="max-width:150px; flex:none" title="Ne sıklıkla sesli okusun">
+              <option value="30">30 sn'de bir</option>
+              <option value="60">1 dk'da bir</option>
+              <option value="120">2 dk'da bir</option>
+              <option value="180">3 dk'da bir</option>
+              <option value="300">5 dk'da bir</option>
+            </select>
+          </div>
+          <select id="duyuruSesAdi" title="Duyuruları okuyan ses" style="margin-top:6px"></select>
+          <div class="row" style="margin-top:8px">
+            <label class="toggle" style="flex:1; font-size:15px"><input type="checkbox" id="duyuruEkran"> 📝 Ortaya yaz</label>
+            <select id="duyuruSn" style="max-width:150px; flex:none" title="Ortaya ne sıklıkla yazsın">
+              <option value="15">15 sn'de bir</option>
+              <option value="20">20 sn'de bir</option>
+              <option value="30">30 sn'de bir</option>
+              <option value="45">45 sn'de bir</option>
+              <option value="60">1 dk'da bir</option>
+              <option value="120">2 dk'da bir</option>
+              <option value="300">5 dk'da bir</option>
+            </select>
+          </div>
+          <p class="hint">Komutlar ve hediyeler oyun ekranının üstündeki kutuda hep yazıyor; ortadaki büyük yazı seyrek olsun (2 dk önerilir) ki asıl önemli anlar (hediye, kral, senin yazdığın duyuru) görünsün. 🗣️ Sesli okuma ücretsiz Edge sesiyle yapılır (kredi harcamaz); emoji ve işaretler okunmaz, hoş geldin sesleriyle üst üste binmez. Okunan duyuru ortada altyazı gibi de görünür.</p>
+          <label class="toggle" style="margin-top:10px"><input type="checkbox" id="duyuruBilgi"> ℹ️ Oyun bilgileri <small class="muted">(kalp, takip, paylaşım, !ye, !balık, kral — ortada ve seste kullanılır)</small></label>
+          <p class="hint" id="duyuruBos" style="color:var(--red); display:none"></p>
+          <details class="duyuru-onizleme">
+            <summary>Ekrana ne yazacak? (önizleme)</summary>
+            <ul id="duyuruOrnek"></ul>
+          </details>
+          <label for="duyuruMesajlar">✍️ Kendi mesajların <small>(her satır bir duyuru; oyun bilgileriyle sırayla döner)</small></label>
+          <textarea id="duyuruMesajlar" rows="4" maxlength="4000" placeholder="Örn: Balina gelene kadar yayındayım! 🐋&#10;Bu akşamın hedefi: akvaryumda 50 balık! 🐟"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button id="duyuruKaydet">💾 Mesajları kaydet</button>
+            <button id="duyuruSimdi" title="Sıradaki duyuruyu hemen ekrana yazar; sesli okuma açıksa okur da (yayına gider)">⏭️ Sıradakini şimdi göster</button>
+          </div>
+          <p class="hint" id="duyuruSon"></p>
+          <p class="hint">⚠️ Kendi mesajlarında <b>hediye isteme</b>: TikTok sürekli hediye isteyen yayınların görünürlüğünü kısıtlayabiliyor. Hediyelerin ne verdiği zaten ekrandaki kartlarda yazıyor.</p>
+        </div>
+        <div class="sep"></div>
+        <div class="row">
+          <button id="btnClear" title="Balıklar silinmez, sahipleri yazınca/beğenince geri gelir">🧹 Ekranı temizle</button>
+          <button class="danger" id="btnReset">🗑️ Her şeyi sıfırla</button>
+        </div>
+        <p class="hint">"Her şeyi sıfırla" tüm balıkları ve sıralamayı kalıcı olarak siler (yeni sezon için).</p>
+      </section>
+
+      <section class="card">
+        <h2>🎥 Oyunu yayına ekleme</h2>
+        <div class="needs-stream">
+          <p class="hint"><b>Akıcı yol (önerilen):</b> LIVE Studio'nun <b>Bağlantı</b> kaynağı oyunu gizli bir pencerede açıyor ve bilgisayar onu saniyede ~8 kareye kısıyor; yayındaki kasma bundan. Bunun yerine:</p>
+          <ol class="steps">
+            <li><b>🎥 Yayın penceresini aç</b> düğmesine bas (BASLAT.bat bunu kendisi yapar). Oyun <b>yan yatık</b> açılır ve bütün pencerelerin arkasına geçer. Pencereyi <b>küçültme</b>: küçültülen pencere yakalanmaz.</li>
+            <li>LIVE Studio'da <b>Kaynak ekle → Pencere yakalama</b> → <b>Mutlu Akvaryum CANLI</b> penceresini seç.</li>
+            <li>Kaynağı <b>Döndür → Saat yönünde 90 derece döndür</b>, sonra ekrana sığdır. Oyun düz ve net görünür.</li>
+            <li>Eski <b>Bağlantı</b> kaynaklarını sil: ikisi birden açıkken bilgisayar boşuna iki kat yorulur.</li>
+          </ol>
+          <div class="row">
+            <button class="gold" id="openStream">🎥 Yayın penceresini aç</button>
+            <button id="hideStream" title="Pencereyi bütün pencerelerin arkasına alır: ekranını kaplamaz, LIVE Studio yakalamaya devam eder">⬇️ Arkaya al</button>
+            <button id="showStream" title="Pencereyi öne getirir (kontrol etmek için)">👁️ Göster</button>
+          </div>
+          <p class="hint">Pencere açılınca kendiliğinden bütün pencerelerin <b>arkasına</b> geçer; ekranını kaplamaz. <b>Asla küçültme</b>: küçültülen pencereyi LIVE Studio kaybeder ve yayın donar; kaynağı yeniden seçmek gerekir. Yanlışlıkla küçültürsen <b>🎥 Yayın penceresini aç</b>'a bas, sonra LIVE Studio'da kaynağı yeniden seç.</p>
+        </div>
+        <p class="hint"><b>Eski yol:</b> Kaynak ekle → <b>Bağlantı</b>, adres <code>http://127.0.0.1:3000/#oyun.live</code>, özel çözünürlük <code>1080</code> × <code>1920</code>, <b>Sesi aç</b> açık. Net ama LIVE Studio kısıyor. <b>OBS kullanıyorsan:</b> Kaynak → Tarayıcı → aynı adres, 1080 × 1920 (OBS kısmaz). Bu paneli yayına <b>ekleme</b>. Üstteki <b>Oyun ekranı</b> rozeti her ekranın FPS'ini gösterir; 45'in altı kasma demektir.</p>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>🧪 Test et &amp; 🎁 Destek ol</h2>
+        <label>📡 Yayına son gelenler <small>(birine tıkla, aşağıdaki düğmeler onun balığına destek olur)</small></label>
+        <div class="viewer-chips" id="viewerChips"><span class="hint">Yayındaki izleyiciler burada görünecek.</span></div>
+        <label for="simUser">Kim?</label>
+        <div class="row">
+          <select id="simUser"></select>
+          <input type="text" id="simCustom" placeholder="Özel isim" style="display:none">
+        </div>
+        <div class="mode" id="modeBox"></div>
+        <div class="chips support-only">
+          <button id="supFish">🐟 Balık ver</button>
+          <button id="supShield">🛡️ 5 dk kalkan</button>
+          <button id="supSpot">⭐ Öne çıkar</button>
+          <button class="danger needs-kill" id="supKill" title="Trol, uygunsuz isim, spam için: balık ölür, kilosu sıfırlanır, yeniden beğeniyle başlar">💀 Balığı öldür</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="toggle"><input type="checkbox" id="combo"> ×5 gönder (testte gerçek TikTok gibi seri)</label>
+        </div>
+        <div class="gifts" id="giftButtons"></div>
+        <div class="chips">
+          <button data-like="15">❤️ +15 beğeni</button>
+          <button data-like="30">❤️ +30 beğeni</button>
+          <button class="test-only" id="simFollow">💙 Takip et</button>
+          <button class="test-only" id="simShare">🔁 Paylaş</button>
+          <button class="test-only" id="simJoin">👋 Yayına gir</button>
+        </div>
+        <label for="chat">Yorum yaz <small>(sadece sahte izleyiciyle · komut dene: <code>!ye @isim</code>, <code>!balık</code>)</small></label>
+        <div class="row">
+          <input class="test-only" type="text" id="chat" maxlength="150" placeholder="merhaba balıklar!">
+          <button class="primary test-only" id="btnChat">Gönder</button>
+        </div>
+        <div class="row needs-fakes" style="margin-top:10px">
+          <button class="danger test-only" id="testKill" title="Seçili sahte izleyiciyi balığı, kilosu, jetonları ve krallığıyla birlikte siler">💀 Bu sahte izleyiciyi sil</button>
+          <button class="danger" id="clearFakes" title="Ayşe, Selin gibi bütün sahte test izleyicilerini kayıttan siler; gerçek izleyicilere dokunmaz">🧹 Bütün sahte izleyicileri sil</button>
+        </div>
+      </section>
+    </div>
+      </div>
+    </details>
+  </main>
+
+  <script src="panel.js"></script>
+</body>
+</html>

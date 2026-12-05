@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerçekçi balık denemesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #04060f; font-family: Fredoka, system-ui, sans-serif; color: #e8f1f8; }
+  .wrap { display: flex; flex-direction: column; align-items: center; padding: 10px; gap: 8px; }
+  h1 { margin: 0; font-size: 18px; text-align: center; }
+  p { margin: 0; font-size: 13px; color: #a9bdd0; text-align: center; max-width: 520px; line-height: 1.4; }
+  canvas { border-radius: 18px; border: 2px solid #26394a; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); width: min(96vw, calc((100vh - 110px) * 9 / 16)); aspect-ratio: 9 / 16; height: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐠 Gerçekçi balık denemesi</h1>
+  <p>Yapay zekayla üretilen 3D görünümlü balıklar, arka planı temizlenip oyunun gece arka planında. Gövde ve kuyruk gerçek balık gibi kıvrılarak yüzüyor, dönerken yan dönüyor.</p>
+  <canvas id="cv" width="1080" height="1920"></canvas>
+</div>
+<script>
+(() => {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = 1080, H = 1920;
+
+  // ------------------------------------------------ yeşil arka planı sil + kırp
+  function temizle(img, hedefGen) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height);
+    const p = d.data;
+    let minX = c.width, minY = c.height, maxX = 0, maxY = 0;
+    for (let i = 0, n = 0; i < p.length; i += 4, n++) {
+      const r = p[i], g = p[i + 1], b = p[i + 2];
+      const ust = Math.max(r, b);
+      const yesil = g - ust; // yeşil ne kadar baskın
+      if (yesil > 34) { p[i + 3] = 0; continue; }
+      if (yesil > 8) { // kenar ve yarı saydam yüzgeç: kısmen saydam, yeşil sızıntısı silinir
+        const a = 1 - (yesil - 8) / 26;
+        p[i + 3] = Math.round(255 * a);
+        p[i + 1] = ust + (g - ust) * 0.15;
+      } else if (yesil > 0) p[i + 1] = ust;
+      if (p[i + 3] > 40) {
+        const px = n % c.width, py = (n / c.width) | 0;
+        if (px < minX) minX = px; if (px > maxX) maxX = px; if (py < minY) minY = py; if (py > maxY) maxY = py;
+      }
+    }
+    x.putImageData(d, 0, 0);
+    const pad = 4;
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    const sw = Math.min(c.width, maxX + pad) - minX, sh = Math.min(c.height, maxY + pad) - minY;
+    const o = document.createElement('canvas');
+    o.width = hedefGen; o.height = Math.round(hedefGen * sh / sw);
+    const ox = o.getContext('2d');
+    ox.imageSmoothingQuality = 'high';
+    ox.drawImage(c, minX, minY, sw, sh, 0, 0, o.width, o.height);
+    return { can: o, w: o.width, h: o.height };
+  }
+
+  function yukle(src) {
+    return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  }
+
+  // ------------------------------------------------ yüzen balık (gövde dilim dilim kıvrılır)
+  function cizBalik(spr, x, y, gen, faz, yon, genlik) {
+    const yuk = gen * spr.h / spr.w;
+    const n = 56;
+    const sw = spr.w / n, dw = gen / n;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(yon, 1);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1); // 0: kuyruk ucu, 1: burun
+      const agirlik = Math.pow(1 - u, 1.7);
+      const dy = Math.sin(faz - u * 4.4) * genlik * yuk * agirlik;
+      ctx.drawImage(spr.can, i * sw, 0, sw + 0.8, spr.h, -gen / 2 + i * dw, -yuk / 2 + dy, dw + 0.8, yuk);
+    }
+    ctx.restore();
+  }
+
+  function isimEtiketi(ad, x, y, renk) {
+    ctx.font = '700 30px Fredoka, sans-serif';
+    const tw = ctx.measureText(ad).width;
+    const w = tw + 34, h = 44;
+    ctx.save();
+    ctx.shadowColor = renk; ctx.shadowBlur = 14;
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.strokeStyle = renk; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, h, 22); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(ad, x, y + h / 2 + 1);
+    ctx.restore();
+  }
+
+  // ------------------------------------------------ gece neon arka plan
+  const kabarcik = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 6, v: 20 + Math.random() * 50 }));
+  const yildiz = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.8, r: Math.random() * 2.2, f: Math.random() * 6 }));
+  function denizanasi(x, y, s, renk, t) {
+    const yy = y + Math.sin(t * 0.8 + x) * 18;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, yy, 0, x, yy, s * 1.6);
+    g.addColorStop(0, renk + 'aa'); g.addColorStop(1, renk + '00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yy, s * 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = renk + '88';
+    ctx.beginPath(); ctx.ellipse(x, yy, s, s * 0.7, 0, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = renk + '99'; ctx.lineWidth = 3;
+    for (let k = -2; k <= 2; k++) {
+      ctx.beginPath(); ctx.moveTo(x + k * s * 0.32, yy);
+      for (let j = 1; j <= 6; j++) ctx.lineTo(x + k * s * 0.32 + Math.sin(t * 2 + j + k) * 6, yy + j * s * 0.22);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function arkaPlan(t, dt) {
+    const g = ctx.createRadialGradient(W / 2, -200, 100, W / 2, 300, 1900);
+    g.addColorStop(0, '#2a3f92'); g.addColorStop(0.4, '#0d1645'); g.addColorStop(1, '#03050d');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {
+      const x = 120 + i * 220 + Math.sin(t * 0.3 + i) * 30;
+      const lg = ctx.createLinearGradient(x, 0, x + 160, H * 0.7);
+      lg.addColorStop(0, 'rgba(120,170,255,.10)'); lg.addColorStop(1, 'rgba(120,170,255,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - 40, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 260, H * 0.7); ctx.lineTo(x + 100, H * 0.7); ctx.fill();
+    }
+    for (const s of yildiz) { ctx.fillStyle = `rgba(190,230,255,${0.25 + 0.35 * Math.sin(t * 2 + s.f)})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); }
+    ctx.restore();
+    denizanasi(880, 620, 70, '#ff4fd8', t);
+    denizanasi(150, 1050, 52, '#50dcff', t + 2);
+    // deniz tabanı ve parlayan bitkiler
+    ctx.fillStyle = '#070b24';
+    ctx.beginPath(); ctx.moveTo(0, 1760); ctx.quadraticCurveTo(270, 1700, 540, 1745); ctx.quadraticCurveTo(810, 1790, 1080, 1730); ctx.lineTo(1080, 1920); ctx.lineTo(0, 1920); ctx.fill();
+    ctx.save(); ctx.shadowBlur = 24;
+    [[80, '#3ff2c1'], [300, '#ff4fd8'], [760, '#50dcff'], [990, '#3ff2c1']].forEach(([bx, renk], k) => {
+      ctx.strokeStyle = renk; ctx.shadowColor = renk; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      for (let j = 0; j < 3; j++) {
+        ctx.beginPath(); ctx.moveTo(bx + j * 18, 1760);
+        ctx.quadraticCurveTo(bx + j * 18 + Math.sin(t * 1.2 + j + k) * 26, 1660, bx + j * 18 + Math.sin(t + j) * 14, 1560 - j * 30);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+    for (const b of kabarcik) {
+      b.y -= b.v * dt; b.x += Math.sin(t * 2 + b.r) * 0.4;
+      if (b.y < -10) { b.y = H + 10; b.x = Math.random() * W; }
+      ctx.strokeStyle = 'rgba(170,235,255,.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke();
+    }
+  }
+
+  // ------------------------------------------------ balıklar
+  const baliklar = [];
+  function balikEkle(spr, ad, gen, renk) {
+    const yon = Math.random() < 0.5 ? 1 : -1;
+    baliklar.push({ spr, ad, gen, renk, x: 150 + Math.random() * 780, y: 520 + Math.random() * 1000, hx: 0, hy: 0, hiz: 70 + Math.random() * 50, yon, yonA: yon, faz: Math.random() * 6, hedefZaman: 0 });
+  }
+
+  let son = performance.now();
+  function kare(simdi) {
+    const dt = Math.min(0.05, (simdi - son) / 1000); son = simdi;
+    const t = simdi / 1000;
+    arkaPlan(t, dt);
+    for (const f of baliklar) {
+      if (t > f.hedefZaman) { f.hx = 140 + Math.random() * 800; f.hy = 480 + Math.random() * 1150; f.hedefZaman = t + 4 + Math.random() * 5; }
+      const dx = f.hx - f.x, dy = f.hy - f.y, m = Math.hypot(dx, dy) || 1;
+      const hiz = m < 40 ? f.hiz * 0.3 : f.hiz;
+      f.x += (dx / m) * hiz * dt; f.y += (dy / m) * hiz * 0.6 * dt;
+      if (Math.abs(dx) > 30) f.yon = dx > 0 ? 1 : -1;
+      f.yonA += (f.yon - f.yonA) * Math.min(1, dt * 4); // dönerken yan döner (incelir)
+      f.faz += dt * (5 + hiz * 0.04);
+      const genlik = 0.05 + hiz * 0.0004;
+      cizBalik(f.spr, f.x, f.y, f.gen, f.faz, f.yonA, genlik);
+      isimEtiketi(f.ad, f.x, f.y + f.gen * f.spr.h / f.spr.w * 0.5 + 10, f.renk);
+    }
+    requestAnimationFrame(kare);
+  }
+
+  Promise.all(['balik-deneme/palyaco-ham.webp', 'balik-deneme/japon-ham.webp', 'balik-deneme/koi-ham.webp'].map(yukle)).then(([pa, ja, ko]) => {
+    const palyaco = temizle(pa, 420), japon = temizle(ja, 420), koi = temizle(ko, 520);
+    balikEkle(palyaco, 'Efe', 300, '#50dcff');
+    balikEkle(palyaco, 'Zeynep', 230, '#ff4fd8');
+    balikEkle(japon, 'Ece', 280, '#ff4fd8');
+    balikEkle(japon, 'Mahmut', 200, '#50dcff');
+    balikEkle(koi, 'Yasin', 460, '#ffd34d');
+    window.__hazir = true;
+    requestAnimationFrame(kare);
+  }).catch((e) => { document.querySelector('p').textContent = 'Resimler yüklenemedi: ' + e; });
+})();
+</script>
+</body>
+</html>

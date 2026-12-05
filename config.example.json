@@ -1,0 +1,250 @@
+{
+  "tiktokKullaniciAdi": "",
+  "eulerApiAnahtari": "",
+  "port": 3000,
+  "acilistaBaglan": true,
+  "kurallar": {
+    "sessizBalikDakika": 10,
+    "hosGeldin": true,
+    "baliginGelmesiIcinBegeni": 30,
+    "jetonBasinaPuan": 30,
+    "begeniBasinaPuan": 0.2,
+    "takipPuani": 50,
+    "paylasimPuani": 20,
+    "oturumBasinaPaylasimLimiti": 3,
+    "ekrandakiMaksimumBalik": 40,
+    "begeniHedefi": 30000,
+    "begeniHedefiArtisi": 1.25,
+    "festivalHediyesiPuan": 10,
+    "festival": false
+  },
+  "yeme": {
+    "enFazlaKayipKg": 20,
+    "korunanKucukKg": 5,
+    "acik": true,
+    "gerekenBuyuklukOrani": 1.25,
+    "hedefinKaybettigiOran": 0.1,
+    "yiyeninAldigiPay": 0.5,
+    "beklemeSaniye": 60,
+    "yenilenKorunmaSaniye": 120
+  },
+  "efektler": {
+    "hediyeKalkaniSaniye": 120,
+    "kalkanDakika": 5
+  },
+  "hediyeler": [
+    {
+      "ad": "Rose",
+      "tr": "Gül",
+      "emoji": "🌹",
+      "jeton": 1,
+      "efekt": "yem",
+      "aciklama": "Yem yağmuru"
+    },
+    {
+      "ad": "TikTok",
+      "tr": "TikTok",
+      "emoji": "🎵",
+      "jeton": 1,
+      "efekt": "kabarcik",
+      "aciklama": "Baloncuk şöleni"
+    },
+    {
+      "ad": "Finger Heart",
+      "tr": "Parmak Kalp",
+      "emoji": "🫰",
+      "jeton": 5,
+      "efekt": "kalp",
+      "aciklama": "Kalp yağmuru"
+    },
+    {
+      "ad": "Perfume",
+      "tr": "Parfüm",
+      "emoji": "🧴",
+      "jeton": 20,
+      "efekt": "disko",
+      "aciklama": "Disko ışıkları"
+    },
+    {
+      "ad": "Doughnut",
+      "tr": "Donut",
+      "emoji": "🍩",
+      "jeton": 30,
+      "efekt": "sandik",
+      "aciklama": "Hazine sandığı"
+    },
+    {
+      "ad": "Hand Hearts",
+      "tr": "El Kalpleri",
+      "emoji": "🫶",
+      "jeton": 100,
+      "efekt": "kalkan",
+      "aciklama": "5 dk kalkan"
+    },
+    {
+      "ad": "Money Gun",
+      "tr": "Para Tabancası",
+      "emoji": "💸",
+      "jeton": 500,
+      "efekt": "kopekbaligi",
+      "aciklama": "Köpek balığı avı"
+    },
+    {
+      "ad": "Galaxy",
+      "tr": "Galaksi",
+      "emoji": "🌌",
+      "jeton": 1000,
+      "efekt": "balina",
+      "aciklama": "Balina geçişi"
+    }
+  ],
+  "digerHediyeler": [
+    {
+      "minJeton": 1000,
+      "efekt": "balina"
+    },
+    {
+      "minJeton": 500,
+      "efekt": "kopekbaligi"
+    },
+    {
+      "minJeton": 99,
+      "efekt": "sandik"
+    },
+    {
+      "minJeton": 0,
+      "efekt": "buyu"
+    }
+  ],
+  "turler": [
+    {
+      "tur": "anchovy",
+      "ad": "Hamsi",
+      "jeton": 0
+    },
+    {
+      "tur": "scad",
+      "ad": "İstavrit",
+      "jeton": 3
+    },
+    {
+      "tur": "clown",
+      "ad": "Palyaço Balığı",
+      "jeton": 10
+    },
+    {
+      "tur": "mullet",
+      "ad": "Barbunya",
+      "jeton": 25
+    },
+    {
+      "tur": "bluefish",
+      "ad": "Lüfer",
+      "jeton": 50
+    },
+    {
+      "tur": "bonito",
+      "ad": "Palamut",
+      "jeton": 100
+    },
+    {
+      "tur": "pufferfish",
+      "ad": "Balon Balığı",
+      "jeton": 200
+    },
+    {
+      "tur": "ray",
+      "ad": "Vatoz",
+      "jeton": 350
+    },
+    {
+      "tur": "octopus",
+      "ad": "Ahtapot",
+      "jeton": 500
+    },
+    {
+      "tur": "dolphin",
+      "ad": "Yunus",
+      "jeton": 1000
+    },
+    {
+      "tur": "shark",
+      "ad": "Köpek Balığı",
+      "jeton": 2000
+    },
+    {
+      "tur": "whale",
+      "ad": "Balina",
+      "jeton": 5000
+    },
+    {
+      "tur": "dragonfish",
+      "ad": "Ejderha Balığı",
+      "jeton": 10000
+    }
+  ],
+  "buyukHediyeJeton": 99,
+  "vipSeviyeleri": [
+    10,
+    100,
+    500,
+    1000
+  ],
+  "kopekbaligi": {
+    "isirmaSayisi": 5,
+    "sureSaniye": 15,
+    "kayipOrani": 0.3,
+    "isirmaBasinaMaxKg": 100,
+    "sahibininPayi": 0.5
+  },
+  "boss": {
+    "can": 7950,
+    "sureSaniye": 180,
+    "begeniHasari": 1,
+    "jetonHasari": 100,
+    "kazanincaHerkeseKg": 2,
+    "otomatikDakika": 0
+  },
+  "oyunPenceresiAc": true,
+  "yayinPenceresiGizli": false,
+  "botlar": {
+    "acik": false,
+    "hiz": "cokyavas",
+    "enFazlaBot": 10,
+    "izleyiciEsigi": 30
+  },
+  "otomatik": {
+    "acik": true,
+    "duyuruSaniye": 150,
+    "ahtapot": false,
+    "ahtapotDakika": 12,
+    "festival": false,
+    "festivalDakika": 20,
+    "sessizSaniye": 90,
+    "mod": "sov"
+  },
+  "seslendirme": {
+    "acik": true,
+    "kaynak": "tarayici",
+    "tarayiciSesi": "",
+    "anahtar": "sk_60acbbe9699ce9ca13a2a0abc13d3c1c324b493ba6ea1dd1",
+    "ses": "21m00Tcm4TlvDq8ikWAM",
+    "model": "eleven_flash_v2_5"
+  },
+  "duyuru": {
+    "acik": true,
+    "kayan": false,
+    "saniye": 20,
+    "ekran": true,
+    "sesli": true,
+    "sesliSaniye": 30,
+    "sesAdi": "Microsoft Ahmet Online (Natural) - Turkish (Türkiye)",
+    "bilgi": true,
+    "mesajlar": []
+  },
+  "cift": {
+    "acik": true,
+    "teklifSaniye": 60,
+    "teklifBekleme": 20
+  }
+}

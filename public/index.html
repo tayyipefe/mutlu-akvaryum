@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mutlu Akvaryum CANLI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐠</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- katmanlar: arka (deniz, ışık, bitkiler, yem) → cv (2D balıklar, isimler, efektler, ön bitkiler).
+         gl: eski 3D balık katmanı, artık kullanılmıyor (balıklar 2D çizilir: fish-art.js) -->
+    <canvas id="arka" width="1080" height="1920"></canvas>
+    <canvas id="gl" width="1080" height="1920" hidden></canvas>
+    <canvas id="cv" width="1080" height="1920"></canvas>
+
+    <div id="hud">
+      <!-- üst %8 TikTok'un profil satırı: boş. Altında tek kutu (komutlar + hediyeler), onun altında fotoğraflı ilk 4 -->
+      <div id="ustAlan">
+        <div id="oyunKutusu">
+          <div class="baslik">🐠 NASIL OYNANIR <small>yorumlara yaz 👇</small></div>
+          <ul id="komutlar"></ul>
+          <div class="cizgi"></div>
+          <div class="baslik">🎁 HEDİYELER <small id="kgJeton"></small></div>
+          <div id="hediyeKartlari"></div>
+        </div>
+        <div id="siralama"></div>
+      </div>
+
+      <div id="toasts"></div>
+      <div id="giftAlert"></div>
+      <div id="announce"></div>
+      <div id="bigmsg"></div>
+    </div>
+  </div>
+
+  <script src="fish-art.js"></script>
+  <script src="balik3d-hesap.js"></script>
+  <script src="kamera.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
